@@ -1,5 +1,6 @@
+using TrackManagement.Domain.Common;
 using TrackManagement.Domain.Enums;
-using TrackManagement.Domain.Exceptions;
+using TrackManagement.Domain.Errors;
 
 namespace TrackManagement.Domain.Entities;
 
@@ -27,15 +28,16 @@ public class Track
         [TrackStatus.Distributed] = []
     };
 
-    public void ChangeStatus(TrackStatus newStatus)
+    public Result ChangeStatus(TrackStatus newStatus)
     {
         if (newStatus == Status)
-            return;
+            return Result.Success();
 
         if (!AllowedTransitions[Status].Contains(newStatus))
-            throw new CannotChangeTrackStatusException(Status, newStatus);
+            return TrackErrors.InvalidStatusTransition(Status, newStatus);
 
         Status = newStatus;
+        return Result.Success();
     }
 
     /// <summary>
@@ -43,19 +45,19 @@ public class Track
     /// distribution is rejected; a previously rejected DSP may be resubmitted.
     /// A draft track moves to Submitted.
     /// </summary>
-    public IReadOnlyList<TrackDistribution> DistributeTo(IEnumerable<Dsp> dsps, DateTime submittedAtUtc)
+    public Result<IReadOnlyList<TrackDistribution>> DistributeTo(IEnumerable<Dsp> dsps, DateTime submittedAtUtc)
     {
         var targets = dsps.DistinctBy(d => d.Id).ToList();
 
         if (targets.Count == 0)
-            throw new NoDspsSelectedException();
+            return TrackErrors.NoDspsSelected;
 
         // Validate everything first so a failure leaves the track untouched.
         var conflict = targets.FirstOrDefault(dsp => Distributions.Any(d =>
             d.DspId == dsp.Id && d.Status != DistributionStatus.Rejected));
 
         if (conflict is not null)
-            throw new TrackAlreadyDistributedException(conflict.Name);
+            return TrackErrors.AlreadyDistributed(conflict.Name);
 
         var created = targets
             .Select(dsp => new TrackDistribution
@@ -74,6 +76,7 @@ public class Track
         if (Status == TrackStatus.Draft)
             Status = TrackStatus.Submitted;
 
-        return created;
+        // Explicit: implicit conversions from interface types (IReadOnlyList) are not allowed in C#.
+        return Result<IReadOnlyList<TrackDistribution>>.Success(created);
     }
 }
