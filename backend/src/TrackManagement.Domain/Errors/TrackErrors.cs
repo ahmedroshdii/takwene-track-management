@@ -12,7 +12,8 @@ public static class TrackErrors
         Error.Conflict("Track.DuplicateIsrc", $"A track with ISRC '{isrc}' already exists.");
 
     public static Error InvalidStatusTransition(TrackStatus from, TrackStatus to) =>
-        Error.BusinessRule("Track.InvalidStatusTransition", $"Cannot change track status from '{from}' to '{to}'.");
+        Error.BusinessRule("Track.InvalidStatusTransition",
+            $"Cannot change track status from '{from.ToString().ToLowerInvariant()}' to '{to.ToString().ToLowerInvariant()}'.");
 
     public static readonly Error NoDspsSelected =
         Error.Validation("Track.NoDspsSelected", "At least one DSP must be selected to distribute a track.");
