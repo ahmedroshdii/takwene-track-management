@@ -25,6 +25,7 @@ I built this with **Claude Code** (Anthropic) running in VS Code. I used it as a
 - **Asking for a review before moving on.** I asked whether the Domain was really done before committing it. That review found two bugs in the AI's `DistributeTo` (see section 3).
 - **Questioned code I didn't understand.** For example, why `foreach` + `Add` instead of `AddRange`. The answer was that `AddRange` isn't on `ICollection<T>`, and the navigation property should stay `ICollection<T>` for EF Core. I kept it.
 - **Scope of the frontend.** The first version only covered the two read-only views the task lists for Task 2. I noticed the UI had no way to use the write endpoints (create artist, create track, distribute, change status), so I asked for them to be added, with a login so the frontend actually exercises the JWT-protected endpoints.
+- **Look and usability of the UI.** I asked for the UI to use the shadcn look from another project of mine **without installing any library**, and then for the tables, cards and forms to be easier to use.
 - **Commit history.** I decided how the work was split into commits (one per layer, Conventional Commits format) and approved each one before it was made.
 
 ### Decisions I made (and why)
@@ -39,6 +40,7 @@ I built this with **Claude Code** (Anthropic) running in VS Code. I used it as a
 | Frontend state | **Signals (`toSignal`) + one `LoadState` union** | Each request is exactly one of loading / loaded / error, so the template can't show a spinner and an error at the same time. Only stable Angular APIs are used. |
 | Status filter | **Kept in the URL query string** | `/tracks?status=draft` can be shared or refreshed, and back/forward behave as expected. |
 | API URL | **Dev-server proxy** | The frontend calls the relative `/api`, so there's no hard-coded backend URL and no CORS involved in development. |
+| Styling | **shadcn design tokens in plain CSS, no UI library** | The colors, radius and borders of shadcn/ui are copied as CSS variables in `styles.css`, with dark mode from `prefers-color-scheme`. No Tailwind or component library to install or keep updated, and the bundle stays small. |
 | Status buttons | **UI mirrors the allowed transitions** | The UI only shows valid next statuses, so users don't hit avoidable errors. This duplicates the Domain rule in TypeScript; the API stays the source of truth and still returns 422 for anything invalid. |
 
 ---

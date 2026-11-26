@@ -43,18 +43,18 @@ Open **http://localhost:4200**.
 
 Browsing doesn't need a login:
 
-- **Track List** (`/tracks`): every track with its artist, genre, release date and status. Filter by status with the dropdown. Filters are kept in the URL (`/tracks?status=draft&artistId=2`), so refresh and back/forward keep them.
-- **Track Detail** (`/tracks/{id}`): click a track title to see its full info and every DSP it was submitted to, with the status of each.
+- **Track List** (`/tracks`): every track with its artist, genre, release date and status. Filter by status with the All / Draft / Submitted / Distributed buttons. Filters are kept in the URL (`/tracks?status=draft&artistId=2`), so refresh and back/forward keep them.
+- **Track Detail** (`/tracks/{id}`): click any row in the list to see the track's full info and every DSP it was submitted to, with the status of each.
 - **Artists** (`/artists`): every artist, with a link to their tracks.
 
 **Log in** (top right, `admin` / `Takwene@2026`) to use the write actions:
 
 | Action | Where |
 |---|---|
-| Create an artist | Artists page, form at the top |
-| Create a track for an artist | **+ New track** on the Track List, or **+ Add track** next to an artist (pre-selects them) |
-| Submit a track to one or more DSPs | Track Detail → Actions. DSPs where the track is already pending or live are disabled. |
-| Update a track's status | Track Detail → Actions. Only the allowed next statuses are offered. |
+| Create an artist | Artists page → **+ New artist** |
+| Create a track for an artist | **+ New track** on the Track List, or **+ Track** next to an artist (pre-selects them) |
+| Submit a track to one or more DSPs | Track Detail → Actions. Pick DSPs from the list; ones where the track is already pending or live are disabled, rejected ones can be resubmitted. |
+| Update a track's status | Track Detail → Actions. Only the allowed next statuses are offered, and moving to `distributed` (final) asks for confirmation. |
 
 The token is kept in `sessionStorage` (cleared when the tab closes). If it expires, the next protected request sends you back to the login page.
 
