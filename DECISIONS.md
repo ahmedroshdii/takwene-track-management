@@ -13,6 +13,8 @@ I built this with **Claude Code** (Anthropic) running in VS Code. I used it as a
 - **Application:** `ArtistService`, `TrackService`, request/response DTOs with DataAnnotations validation, repository and unit-of-work interfaces.
 - **Infrastructure:** `AppDbContext`, entity configurations, repositories, seed data, the `InitialCreate` migration.
 - **API:** controllers, JWT token endpoint, ProblemDetails mapping, global exception handler, rate limiting, CORS, OpenAPI/Scalar setup.
+- **Frontend:** the Angular app (scaffolded with the Angular CLI): Track List and Track Detail, login with a JWT interceptor and guard, the create-artist and create-track forms, the distribute/status actions panel, and the styles.
+- **`GET /api/dsps`:** an extra endpoint the frontend needed to list DSPs without hard-coding their IDs.
 - **Docs:** first drafts of `README.md` and this file, which I edited.
 
 ### Written or changed by me
@@ -22,6 +24,7 @@ I built this with **Claude Code** (Anthropic) running in VS Code. I used it as a
 - **Encapsulating status.** I changed `Track.Status` from `public set` to `private set`, so the only way to change a status is through `ChangeStatus` / `DistributeTo`, which enforce the transition rules. Without that, any code could set `track.Status = Distributed` and skip the rules.
 - **Asking for a review before moving on.** I asked whether the Domain was really done before committing it. That review found two bugs in the AI's `DistributeTo` (see section 3).
 - **Questioned code I didn't understand.** For example, why `foreach` + `Add` instead of `AddRange`. The answer was that `AddRange` isn't on `ICollection<T>`, and the navigation property should stay `ICollection<T>` for EF Core. I kept it.
+- **Scope of the frontend.** The first version only covered the two read-only views the task lists for Task 2. I noticed the UI had no way to use the write endpoints (create artist, create track, distribute, change status), so I asked for them to be added, with a login so the frontend actually exercises the JWT-protected endpoints.
 - **Commit history.** I decided how the work was split into commits (one per layer, Conventional Commits format) and approved each one before it was made.
 
 ### Decisions I made (and why)
@@ -33,6 +36,10 @@ I built this with **Claude Code** (Anthropic) running in VS Code. I used it as a
 | Application style | **Plain services, no MediatR/CQRS** | 7 endpoints don't justify the extra indirection. |
 | Error handling | **Result pattern instead of exceptions** | This was my call after the first version used exceptions. "Track not found", "duplicate ISRC" and "invalid status change" are expected outcomes, not exceptional ones. A `Result<T>` return type shows in the signature that an operation can fail. Exceptions are now only for truly unexpected failures, handled by one global handler that returns 500. |
 | Result in the Domain too | **Yes** | I first questioned why the already-committed Domain had to change. The reason is that the rules live in the Domain. If it kept throwing, the services would need try/catch to convert exceptions into Results, which is the same control-flow-by-exception problem, just hidden. |
+| Frontend state | **Signals (`toSignal`) + one `LoadState` union** | Each request is exactly one of loading / loaded / error, so the template can't show a spinner and an error at the same time. Only stable Angular APIs are used. |
+| Status filter | **Kept in the URL query string** | `/tracks?status=draft` can be shared or refreshed, and back/forward behave as expected. |
+| API URL | **Dev-server proxy** | The frontend calls the relative `/api`, so there's no hard-coded backend URL and no CORS involved in development. |
+| Status buttons | **UI mirrors the allowed transitions** | The UI only shows valid next statuses, so users don't hit avoidable errors. This duplicates the Domain rule in TypeScript; the API stays the source of truth and still returns 422 for anything invalid. |
 
 ---
 
@@ -48,6 +55,10 @@ I built this with **Claude Code** (Anthropic) running in VS Code. I used it as a
 | 6 | **Over-posting / mass assignment.** | Controllers never bind entities, only request DTOs. `CreateTrackRequest` has no `Status` field: a new track always starts as `draft`. Combined with `Track.Status` being `private set`, status can only change through the endpoints that enforce the rules. |
 | 7 | **Unrestricted CORS.** | Only the origins in `Cors:AllowedOrigins` (`http://localhost:4200`) are allowed. |
 | 8 | **SQL injection.** | All queries go through EF Core LINQ, which is parameterized. There is no raw SQL. |
+| 9 | **Token leaking to other hosts (frontend).** An interceptor that adds `Authorization` to *every* request would send the JWT to any third-party URL the app ever calls. | The interceptor only attaches the token to relative `/api/` URLs. |
+| 10 | **Open redirect after login.** `/login?returnUrl=...` is a classic way to bounce users to a phishing site. | `returnUrl` is only used if it's an in-app path (starts with `/`, not `//`); otherwise it falls back to `/tracks`. |
+| 11 | **Where to store the JWT in the browser.** | `sessionStorage`, not `localStorage`: it's cleared when the tab closes and isn't shared across tabs. It's still readable by JavaScript, so an XSS bug could steal it. An HttpOnly cookie would avoid that but needs CSRF protection and a different backend setup, which is beyond this task. Angular escapes template output by default and the app never uses `innerHTML`, which keeps the XSS surface small. |
+| 12 | **Demo credentials shown on the login page.** | Shown only when `isDevMode()` is true, so a production build doesn't display them. |
 
 ### Known limitations (not fixed, on purpose)
 

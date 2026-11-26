@@ -3,7 +3,7 @@
 A Track Management API for a MENA content-distribution company. It manages artists and their tracks, and distributes tracks to DSPs (Digital Service Providers) such as Spotify, Apple Music and YouTube.
 
 - **Backend:** ASP.NET Core Web API (.NET 10), EF Core 10 with SQLite, Clean Architecture, JWT auth
-- **Frontend:** Angular (in progress, will live in `frontend/`)
+- **Frontend:** Angular 22 (standalone components, signals), in `frontend/`
 
 Design decisions and how AI was used are documented in [DECISIONS.md](DECISIONS.md).
 
@@ -12,8 +12,9 @@ Design decisions and how AI was used are documented in [DECISIONS.md](DECISIONS.
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (check with `dotnet --version`)
+- [Node.js](https://nodejs.org/) 22 LTS or newer, for the frontend (check with `node --version`)
 
-Nothing else is needed: SQLite is embedded and the EF Core CLI is pinned as a local tool in this repo.
+Nothing else is needed: SQLite is embedded, the EF Core CLI is pinned as a local tool in this repo, and the Angular CLI is a dev dependency of the frontend.
 
 ## Run the API
 
@@ -27,6 +28,37 @@ dotnet run --project src/TrackManagement.Api
 - In Development, pending migrations are applied **automatically on startup**: the database file `trackmanagement.db` is created in `backend/src/TrackManagement.Api/` with the seed data.
 - Interactive API docs (Scalar): **http://localhost:5182/scalar/v1**
 - OpenAPI document: http://localhost:5182/openapi/v1.json
+
+## Run the frontend
+
+Start the API first (above), then in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Open **http://localhost:4200**.
+
+Browsing doesn't need a login:
+
+- **Track List** (`/tracks`): every track with its artist, genre, release date and status. Filter by status with the dropdown. Filters are kept in the URL (`/tracks?status=draft&artistId=2`), so refresh and back/forward keep them.
+- **Track Detail** (`/tracks/{id}`): click a track title to see its full info and every DSP it was submitted to, with the status of each.
+- **Artists** (`/artists`): every artist, with a link to their tracks.
+
+**Log in** (top right, `admin` / `Takwene@2026`) to use the write actions:
+
+| Action | Where |
+|---|---|
+| Create an artist | Artists page, form at the top |
+| Create a track for an artist | **+ New track** on the Track List, or **+ Add track** next to an artist (pre-selects them) |
+| Submit a track to one or more DSPs | Track Detail → Actions. DSPs where the track is already pending or live are disabled. |
+| Update a track's status | Track Detail → Actions. Only the allowed next statuses are offered. |
+
+The token is kept in `sessionStorage` (cleared when the tab closes). If it expires, the next protected request sends you back to the login page.
+
+The dev server proxies `/api/*` to `http://localhost:5182` (`frontend/proxy.conf.json`), so the frontend has no hard-coded API URL. If the API isn't running, the page shows a clear error instead of an empty list.
 
 ## Database & migrations
 
@@ -106,6 +138,7 @@ In Scalar (`/scalar/v1`), paste the token into the **Bearer** authentication fie
 | Method | Route | Auth | Description |
 |---|---|---|---|
 | POST | `/api/auth/token` | — | Exchange demo credentials for a JWT |
+| GET | `/api/dsps` | — | List DSPs (used by the frontend's distribute form) |
 | GET | `/api/artists` | — | List all artists |
 | POST | `/api/artists` | JWT | Create an artist |
 | GET | `/api/tracks?artistId=&genre=&status=` | — | List tracks (all filters optional, genre is case-insensitive) |
@@ -191,3 +224,12 @@ backend/
 ```
 
 Dependencies point inward: `Api → Application + Infrastructure`, `Infrastructure → Application`, `Application → Domain`.
+
+```
+frontend/src/app/
+├── core/       # API models and clients, AuthService + interceptor + guard, LoadState/form error helpers
+├── shared/     # StatusBadge component
+├── auth/       # Login page
+├── artists/    # Artist list + create form
+└── tracks/     # Track list, detail, create form, actions panel (lazy-loaded routes)
+```
