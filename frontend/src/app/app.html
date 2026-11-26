@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a routerLink="/tracks" class="brand">Takwene <span>Track Management</span></a>
+
+    <nav>
+      <a routerLink="/tracks" routerLinkActive="active">Tracks</a>
+      <a routerLink="/artists" routerLinkActive="active">Artists</a>
+    </nav>
+
+    <div class="session">
+      @if (auth.isLoggedIn()) {
+        <span class="user">{{ auth.username() }}</span>
+        <button type="button" class="btn btn-ghost" (click)="logout()">Log out</button>
+      } @else {
+        <a routerLink="/login" class="btn btn-ghost">Log in</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

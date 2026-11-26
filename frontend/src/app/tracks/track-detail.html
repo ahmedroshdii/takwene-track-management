@@ -1,0 +1,75 @@
+<a routerLink="/tracks" class="back">← Back to tracks</a>
+
+@let s = state();
+
+@if (s.status === 'loading') {
+  <p class="muted">Loading track…</p>
+} @else if (s.status === 'error') {
+  <p class="error" role="alert">
+    {{ s.httpStatus === 404 ? 'This track does not exist.' : s.message }}
+  </p>
+} @else {
+  @let track = s.data;
+
+  <article>
+    <header class="title-row">
+      <h1>{{ track.title }}</h1>
+      <app-status-badge [status]="track.status" />
+    </header>
+
+    <dl class="info">
+      <div>
+        <dt>Artist</dt>
+        <dd>{{ track.artistName }}</dd>
+      </div>
+      <div>
+        <dt>Genre</dt>
+        <dd>{{ track.genre }}</dd>
+      </div>
+      <div>
+        <dt>ISRC</dt>
+        <dd class="mono">{{ track.isrc }}</dd>
+      </div>
+      <div>
+        <dt>Release date</dt>
+        <dd>{{ track.releaseDate | date: 'longDate' }}</dd>
+      </div>
+    </dl>
+
+    <h2>DSP distribution</h2>
+
+    @if (track.distributions.length === 0) {
+      <p class="muted">This track has not been submitted to any DSP yet.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>DSP</th>
+              <th>Submitted</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of track.distributions; track d.id) {
+              <tr>
+                <td>{{ d.dspName }}</td>
+                <td>{{ d.submittedAt | date: 'medium' }}</td>
+                <td><app-status-badge [status]="d.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (auth.isLoggedIn()) {
+      <app-track-actions [track]="track" (updated)="onUpdated($event)" />
+    } @else {
+      <p class="muted login-hint">
+        <a routerLink="/login" [queryParams]="{ returnUrl: '/tracks/' + track.id }">Log in</a>
+        to submit this track to DSPs or change its status.
+      </p>
+    }
+  </article>
+}

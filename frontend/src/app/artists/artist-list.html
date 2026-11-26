@@ -1,0 +1,94 @@
+<section>
+  <div class="toolbar">
+    <h1>Artists</h1>
+  </div>
+
+  @if (auth.isLoggedIn()) {
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2>Create an artist</h2>
+
+      <div class="form-row">
+        <label class="field">
+          <span>Name</span>
+          <input formControlName="name" />
+          @if (showError('name')) {
+            <small class="field-error">Name is required (max 200 characters).</small>
+          } @else if (error()?.fields?.['name']; as msg) {
+            <small class="field-error">{{ msg }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" />
+          @if (showError('email')) {
+            <small class="field-error">Enter a valid email address.</small>
+          } @else if (error()?.fields?.['email']; as msg) {
+            <small class="field-error">{{ msg }}</small>
+          }
+        </label>
+
+        <label class="field field-sm">
+          <span>Country</span>
+          <input formControlName="country" placeholder="EG" maxlength="2" />
+          @if (showError('country')) {
+            <small class="field-error">2-letter code, e.g. EG, SA, AE.</small>
+          } @else if (error()?.fields?.['country']; as msg) {
+            <small class="field-error">{{ msg }}</small>
+          }
+        </label>
+      </div>
+
+      @if (error(); as e) {
+        <p class="error" role="alert">{{ e.message }}</p>
+      }
+      @if (created(); as name) {
+        <p class="success" role="status">Artist "{{ name }}" created.</p>
+      }
+
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Creating…' : 'Create artist' }}
+      </button>
+    </form>
+  } @else {
+    <p class="muted">
+      <a routerLink="/login" [queryParams]="{ returnUrl: '/artists' }">Log in</a> to create an artist.
+    </p>
+  }
+
+  @let s = state();
+
+  @if (s.status === 'loading') {
+    <p class="muted">Loading artists…</p>
+  } @else if (s.status === 'error') {
+    <p class="error" role="alert">{{ s.message }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Country</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (artist of s.data; track artist.id) {
+            <tr>
+              <td>{{ artist.name }}</td>
+              <td>{{ artist.email }}</td>
+              <td>{{ artist.country }}</td>
+              <td class="actions-cell">
+                <a [routerLink]="['/tracks']" [queryParams]="{ artistId: artist.id }">Tracks</a>
+                @if (auth.isLoggedIn()) {
+                  <a [routerLink]="['/tracks/new']" [queryParams]="{ artistId: artist.id }">+ Add track</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,80 @@
+<a routerLink="/tracks" class="back">← Back to tracks</a>
+
+<form class="card narrow" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h1>Create a track</h1>
+  <p class="muted">New tracks start as <strong>draft</strong>.</p>
+
+  <label class="field">
+    <span>Artist</span>
+    @let a = artists();
+    @if (a.status === 'error') {
+      <p class="error" role="alert">{{ a.message }}</p>
+    } @else {
+      <select formControlName="artistId">
+        <option [ngValue]="0" disabled>
+          {{ a.status === 'loading' ? 'Loading artists…' : 'Select an artist' }}
+        </option>
+        @if (a.status === 'loaded') {
+          @for (artist of a.data; track artist.id) {
+            <option [ngValue]="artist.id">{{ artist.name }} ({{ artist.country }})</option>
+          }
+        }
+      </select>
+    }
+    @if (showError('artistId')) {
+      <small class="field-error">Select an artist.</small>
+    } @else if (error()?.fields?.['artistId']; as msg) {
+      <small class="field-error">{{ msg }}</small>
+    }
+  </label>
+
+  <label class="field">
+    <span>Title</span>
+    <input formControlName="title" />
+    @if (showError('title')) {
+      <small class="field-error">Title is required (max 200 characters).</small>
+    } @else if (error()?.fields?.['title']; as msg) {
+      <small class="field-error">{{ msg }}</small>
+    }
+  </label>
+
+  <label class="field">
+    <span>ISRC</span>
+    <input formControlName="isrc" placeholder="EG-A1B-26-00001" class="mono" />
+    @if (showError('isrc')) {
+      <small class="field-error">Format CC-XXX-YY-NNNNN, e.g. EG-A1B-26-00001.</small>
+    } @else if (error()?.fields?.['isrc']; as msg) {
+      <small class="field-error">{{ msg }}</small>
+    }
+  </label>
+
+  <div class="form-row">
+    <label class="field">
+      <span>Release date</span>
+      <input type="date" formControlName="releaseDate" />
+      @if (showError('releaseDate')) {
+        <small class="field-error">Release date is required.</small>
+      } @else if (error()?.fields?.['releaseDate']; as msg) {
+        <small class="field-error">{{ msg }}</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Genre</span>
+      <input formControlName="genre" placeholder="Arabic Pop" />
+      @if (showError('genre')) {
+        <small class="field-error">Genre is required (max 50 characters).</small>
+      } @else if (error()?.fields?.['genre']; as msg) {
+        <small class="field-error">{{ msg }}</small>
+      }
+    </label>
+  </div>
+
+  @if (error(); as e) {
+    <p class="error" role="alert">{{ e.message }}</p>
+  }
+
+  <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+    {{ submitting() ? 'Creating…' : 'Create track' }}
+  </button>
+</form>

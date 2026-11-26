@@ -1,0 +1,70 @@
+<section class="card actions">
+  <h2>Actions</h2>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (success(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
+
+  <div class="action-group">
+    <h3>Submit to DSPs</h3>
+
+    @let d = dsps();
+    @if (d.status === 'loading') {
+      <p class="muted">Loading DSPs…</p>
+    } @else if (d.status === 'error') {
+      <p class="error" role="alert">{{ d.message }}</p>
+    } @else {
+      <div class="dsp-options">
+        @for (dsp of d.data; track dsp.id) {
+          @let active = activeDspIds().has(dsp.id);
+          <label class="checkbox" [class.disabled]="active">
+            <input
+              type="checkbox"
+              [disabled]="active || busy()"
+              [checked]="selected().has(dsp.id)"
+              (change)="toggle(dsp.id, $any($event.target).checked)"
+            />
+            {{ dsp.name }}
+            @if (active) {
+              <small class="muted">(already submitted)</small>
+            }
+          </label>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="busy() || selected().size === 0"
+        (click)="distribute()"
+      >
+        @switch (selected().size) {
+          @case (0) { Submit to DSPs }
+          @case (1) { Submit to 1 DSP }
+          @default { Submit to {{ selected().size }} DSPs }
+        }
+      </button>
+    }
+  </div>
+
+  <div class="action-group">
+    <h3>Change status</h3>
+
+    @if (nextStatuses().length === 0) {
+      <p class="muted">
+        This track is <strong>{{ track().status }}</strong>. That is a final status, so it can't be changed.
+      </p>
+    } @else {
+      <div class="button-row">
+        @for (status of nextStatuses(); track status) {
+          <button type="button" class="btn" [disabled]="busy()" (click)="changeStatus(status)">
+            Mark as {{ status }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>

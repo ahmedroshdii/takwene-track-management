@@ -1,0 +1,74 @@
+<section>
+  <div class="toolbar">
+    <h1>Tracks</h1>
+
+    <div class="toolbar-actions">
+      <label class="filter">
+        Status
+        <select
+          [value]="filter().status ?? ''"
+          (change)="onStatusChange($any($event.target).value)"
+        >
+          <option value="">All</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </label>
+
+      @if (auth.isLoggedIn()) {
+        <a class="btn btn-primary" routerLink="/tracks/new">+ New track</a>
+      }
+    </div>
+  </div>
+
+  @let s = state();
+
+  @if (filter().artistId && s.status === 'loaded' && s.data.length > 0) {
+    <p class="chip">
+      Artist: <strong>{{ s.data[0].artistName }}</strong>
+      <button type="button" class="link-btn" (click)="clearArtist()" aria-label="Clear artist filter">✕</button>
+    </p>
+  } @else if (filter().artistId) {
+    <p class="chip">
+      Filtered by artist #{{ filter().artistId }}
+      <button type="button" class="link-btn" (click)="clearArtist()" aria-label="Clear artist filter">✕</button>
+    </p>
+  }
+
+  @if (s.status === 'loading') {
+    <p class="muted">Loading tracks…</p>
+  } @else if (s.status === 'error') {
+    <p class="error" role="alert">{{ s.message }}</p>
+  } @else if (s.data.length === 0) {
+    <p class="muted">No tracks match this filter.</p>
+  } @else {
+    <p class="muted count">{{ s.data.length }} track(s)</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Genre</th>
+            <th>Release date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (track of s.data; track track.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/tracks', track.id]">{{ track.title }}</a>
+              </td>
+              <td>{{ track.artistName }}</td>
+              <td>{{ track.genre }}</td>
+              <td>{{ track.releaseDate | date: 'mediumDate' }}</td>
+              <td><app-status-badge [status]="track.status" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
