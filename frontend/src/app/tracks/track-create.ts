@@ -8,6 +8,9 @@ import { TracksApi } from '../core/tracks-api';
 
 type Field = 'title' | 'artistId' | 'isrc' | 'releaseDate' | 'genre';
 
+/** Suggestions only; any genre can be typed. */
+const GENRE_SUGGESTIONS = ['Arabic Pop', 'Khaleeji', 'Mahraganat', 'Shaabi', 'Rai', 'Hip-Hop', 'Indie'];
+
 @Component({
   selector: 'app-track-create',
   imports: [ReactiveFormsModule, RouterLink],
@@ -17,6 +20,8 @@ export class TrackCreate {
   private readonly tracksApi = inject(TracksApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+
+  protected readonly genres = GENRE_SUGGESTIONS;
 
   protected readonly artists = toSignal(inject(ArtistsApi).getArtists().pipe(toLoadState()), {
     initialValue: { status: 'loading' } as const,
@@ -57,8 +62,20 @@ export class TrackCreate {
     });
   }
 
-  protected showError(field: Field): boolean {
+  /** Client-side error first, otherwise the API's message for that field. */
+  protected fieldError(field: Field): string | null {
     const control = this.form.controls[field];
-    return control.touched && control.invalid;
+    if (control.touched && control.invalid) {
+      return CLIENT_ERRORS[field];
+    }
+    return this.error()?.fields[field] ?? null;
   }
 }
+
+const CLIENT_ERRORS: Record<Field, string> = {
+  title: 'Title is required (max 200 characters).',
+  artistId: 'Select an artist.',
+  isrc: 'Use the format CC-XXX-YY-NNNNN, e.g. EG-A1B-26-00001.',
+  releaseDate: 'Pick a release date.',
+  genre: 'Genre is required (max 50 characters).',
+};

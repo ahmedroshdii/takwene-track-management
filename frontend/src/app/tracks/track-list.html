@@ -1,74 +1,107 @@
-<section>
-  <div class="toolbar">
+<header class="page-header">
+  <div>
     <h1>Tracks</h1>
+    <p>Every track across your artists, and where it is in the distribution process.</p>
+  </div>
+  @if (auth.isLoggedIn()) {
+    <div class="page-actions">
+      <a class="btn btn-primary" routerLink="/tracks/new">+ New track</a>
+    </div>
+  }
+</header>
 
-    <div class="toolbar-actions">
-      <label class="filter">
-        Status
-        <select
-          [value]="filter().status ?? ''"
-          (change)="onStatusChange($any($event.target).value)"
-        >
-          <option value="">All</option>
-          @for (s of statuses; track s) {
-            <option [value]="s">{{ s }}</option>
-          }
-        </select>
-      </label>
+@let s = state();
 
+<div class="filters">
+  <div class="segmented" role="group" aria-label="Filter by status">
+    <button type="button" class="segment" [attr.aria-pressed]="!filter().status" (click)="setStatus(null)">
+      All
+    </button>
+    @for (status of statuses; track status) {
+      <button
+        type="button"
+        class="segment"
+        [attr.aria-pressed]="filter().status === status"
+        (click)="setStatus(status)"
+      >
+        {{ status }}
+      </button>
+    }
+  </div>
+
+  @if (filter().artistId) {
+    <span class="chip">
+      Artist:
+      <strong>
+        {{ s.status === 'loaded' && s.data.length > 0 ? s.data[0].artistName : '#' + filter().artistId }}
+      </strong>
+      <button type="button" class="link-btn" (click)="clearArtist()" aria-label="Clear artist filter">✕</button>
+    </span>
+  }
+
+  @if (s.status === 'loaded') {
+    <span class="muted count">{{ s.data.length }} {{ s.data.length === 1 ? 'track' : 'tracks' }}</span>
+  }
+</div>
+
+@if (s.status === 'error') {
+  <div class="error alert-row" role="alert">
+    <span>{{ s.message }}</span>
+    <button type="button" class="btn btn-sm" (click)="retry()">Try again</button>
+  </div>
+} @else if (s.status === 'loaded' && s.data.length === 0) {
+  <div class="empty">
+    @if (filter().status || filter().artistId) {
+      <p class="empty-title">No matching tracks</p>
+      <p>No {{ filter().status ?? '' }} tracks match the current filters.</p>
+      <button type="button" class="btn" (click)="clearFilters()">Show all tracks</button>
+    } @else {
+      <p class="empty-title">No tracks yet</p>
+      <p>Tracks you create will show up here.</p>
       @if (auth.isLoggedIn()) {
         <a class="btn btn-primary" routerLink="/tracks/new">+ New track</a>
       }
-    </div>
+    }
   </div>
-
-  @let s = state();
-
-  @if (filter().artistId && s.status === 'loaded' && s.data.length > 0) {
-    <p class="chip">
-      Artist: <strong>{{ s.data[0].artistName }}</strong>
-      <button type="button" class="link-btn" (click)="clearArtist()" aria-label="Clear artist filter">✕</button>
-    </p>
-  } @else if (filter().artistId) {
-    <p class="chip">
-      Filtered by artist #{{ filter().artistId }}
-      <button type="button" class="link-btn" (click)="clearArtist()" aria-label="Clear artist filter">✕</button>
-    </p>
-  }
-
-  @if (s.status === 'loading') {
-    <p class="muted">Loading tracks…</p>
-  } @else if (s.status === 'error') {
-    <p class="error" role="alert">{{ s.message }}</p>
-  } @else if (s.data.length === 0) {
-    <p class="muted">No tracks match this filter.</p>
-  } @else {
-    <p class="muted count">{{ s.data.length }} track(s)</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Artist</th>
-            <th>Genre</th>
-            <th>Release date</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
+} @else {
+  <div class="table-wrap">
+    <table class="rows-clickable">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th class="hide-sm">Artist</th>
+          <th class="hide-sm">Genre</th>
+          <th class="hide-sm">Release date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (s.status === 'loading') {
+          @for (row of skeletonRows; track row) {
+            <tr aria-hidden="true">
+              <td><span class="skeleton" style="width: 60%"></span></td>
+              <td class="hide-sm"><span class="skeleton" style="width: 70%"></span></td>
+              <td class="hide-sm"><span class="skeleton" style="width: 50%"></span></td>
+              <td class="hide-sm"><span class="skeleton" style="width: 60%"></span></td>
+              <td><span class="skeleton" style="width: 72px"></span></td>
+            </tr>
+          }
+        } @else {
           @for (track of s.data; track track.id) {
-            <tr>
-              <td>
+            <tr (click)="openRow(track.id, $event)">
+              <td class="cell-title">
                 <a [routerLink]="['/tracks', track.id]">{{ track.title }}</a>
+                <div class="cell-sub mono hide-sm">{{ track.isrc }}</div>
+                <div class="cell-sub show-sm">{{ track.artistName }} · {{ track.genre }}</div>
               </td>
-              <td>{{ track.artistName }}</td>
-              <td>{{ track.genre }}</td>
-              <td>{{ track.releaseDate | date: 'mediumDate' }}</td>
+              <td class="hide-sm">{{ track.artistName }}</td>
+              <td class="hide-sm">{{ track.genre }}</td>
+              <td class="hide-sm">{{ track.releaseDate | date: 'mediumDate' }}</td>
               <td><app-status-badge [status]="track.status" /></td>
             </tr>
           }
-        </tbody>
-      </table>
-    </div>
-  }
-</section>
+        }
+      </tbody>
+    </table>
+  </div>
+}

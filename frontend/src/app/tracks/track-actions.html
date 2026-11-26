@@ -1,5 +1,8 @@
-<section class="card actions">
-  <h2>Actions</h2>
+<section class="card">
+  <div class="card-header">
+    <h2>Manage track</h2>
+    <p>Changes are saved immediately.</p>
+  </div>
 
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
@@ -8,28 +11,91 @@
     <p class="success" role="status">{{ message }}</p>
   }
 
+  <!-- Status -->
+  <div class="action-group">
+    <h3>Status</h3>
+
+    <ol class="stepper" aria-label="Track status">
+      @for (step of steps; track step; let i = $index) {
+        <li
+          [class.done]="i < currentStep()"
+          [class.current]="i === currentStep()"
+          [attr.aria-current]="i === currentStep() ? 'step' : null"
+        >
+          <span class="step-dot" aria-hidden="true">{{ i < currentStep() ? '✓' : i + 1 }}</span>
+          {{ step }}
+        </li>
+      }
+    </ol>
+
+    @if (confirming(); as target) {
+      <div class="confirm" role="alertdialog" aria-labelledby="confirm-text">
+        <p id="confirm-text">
+          Mark this track as <strong>{{ target }}</strong>? This is final and can't be changed later.
+        </p>
+        <div class="button-row">
+          <button type="button" class="btn btn-sm" (click)="confirming.set(null)">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="changeStatus(target)">
+            Yes, mark as {{ target }}
+          </button>
+        </div>
+      </div>
+    } @else if (nextStatuses().length === 0) {
+      <p class="muted small">This track is <strong>{{ track().status }}</strong>, which is final.</p>
+    } @else {
+      <div class="button-row">
+        @for (status of nextStatuses(); track status) {
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class.btn-primary]="isForward(status)"
+            [disabled]="busy() !== null"
+            (click)="changeStatus(status)"
+          >
+            @if (busy() === 'status') {
+              <span class="spinner" aria-hidden="true"></span>
+            }
+            {{ isForward(status) ? 'Mark as ' + status : 'Move back to ' + status }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Distribution -->
   <div class="action-group">
     <h3>Submit to DSPs</h3>
+    <p class="muted small">Pick the platforms to send this track to.</p>
 
     @let d = dsps();
     @if (d.status === 'loading') {
-      <p class="muted">Loading DSPs…</p>
+      <span class="skeleton" style="height: 44px; margin-bottom: 8px"></span>
+      <span class="skeleton" style="height: 44px; margin-bottom: 8px"></span>
+      <span class="skeleton" style="height: 44px"></span>
     } @else if (d.status === 'error') {
       <p class="error" role="alert">{{ d.message }}</p>
     } @else {
-      <div class="dsp-options">
+      <div class="options" role="group" aria-label="DSPs">
         @for (dsp of d.data; track dsp.id) {
-          @let active = activeDspIds().has(dsp.id);
-          <label class="checkbox" [class.disabled]="active">
+          @let active = isActive(dsp.id);
+          @let latest = latestByDsp().get(dsp.id);
+          <label class="option" [class.selected]="selected().has(dsp.id)" [class.disabled]="active">
             <input
               type="checkbox"
-              [disabled]="active || busy()"
+              [disabled]="active || busy() !== null"
               [checked]="selected().has(dsp.id)"
               (change)="toggle(dsp.id, $any($event.target).checked)"
             />
-            {{ dsp.name }}
-            @if (active) {
-              <small class="muted">(already submitted)</small>
+            <span class="option-text">
+              <span class="option-name">{{ dsp.name }}</span>
+              @if (latest === 'rejected') {
+                <span class="option-hint">Rejected before. You can resubmit.</span>
+              } @else if (active) {
+                <span class="option-hint">Already submitted</span>
+              }
+            </span>
+            @if (latest) {
+              <app-status-badge [status]="latest" />
             }
           </label>
         }
@@ -37,34 +103,21 @@
 
       <button
         type="button"
-        class="btn btn-primary"
-        [disabled]="busy() || selected().size === 0"
+        class="btn btn-primary btn-block"
+        [disabled]="busy() !== null || selected().size === 0"
         (click)="distribute()"
       >
-        @switch (selected().size) {
-          @case (0) { Submit to DSPs }
-          @case (1) { Submit to 1 DSP }
-          @default { Submit to {{ selected().size }} DSPs }
+        @if (busy() === 'distribute') {
+          <span class="spinner" aria-hidden="true"></span>
+          Submitting…
+        } @else {
+          @switch (selected().size) {
+            @case (0) { Select at least one DSP }
+            @case (1) { Submit to 1 DSP }
+            @default { Submit to {{ selected().size }} DSPs }
+          }
         }
       </button>
-    }
-  </div>
-
-  <div class="action-group">
-    <h3>Change status</h3>
-
-    @if (nextStatuses().length === 0) {
-      <p class="muted">
-        This track is <strong>{{ track().status }}</strong>. That is a final status, so it can't be changed.
-      </p>
-    } @else {
-      <div class="button-row">
-        @for (status of nextStatuses(); track status) {
-          <button type="button" class="btn" [disabled]="busy()" (click)="changeStatus(status)">
-            Mark as {{ status }}
-          </button>
-        }
-      </div>
     }
   </div>
 </section>

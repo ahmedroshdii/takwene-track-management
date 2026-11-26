@@ -1,163 +1,253 @@
+/*
+ * shadcn/ui look in plain CSS (no Tailwind, no component library).
+ * Tokens are shadcn's "neutral" base colour; component rules reproduce the sizes, radii,
+ * borders and focus rings of shadcn's Button, Input, Card, Table, Badge and Alert.
+ */
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg: #f7f7f8;
-  --surface: #ffffff;
-  --text: #1c1c1e;
-  --muted: #6b6b73;
-  --border: #e2e2e6;
-  --link: #3b3bd6;
-  --on-link: #ffffff;
-  --topbar-bg: #111114;
-  --topbar-fg: #ffffff;
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 
-  --gray-bg: #ececef;
-  --gray-fg: #4a4a52;
-  --amber-bg: #fff2d6;
-  --amber-fg: #8a5a00;
-  --green-bg: #dcf5e4;
-  --green-fg: #17663a;
-  --red-bg: #fde2e1;
-  --red-fg: #a3231d;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.527 0.154 150.069);
+  --warning: oklch(0.555 0.163 48.998);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 5%);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
 }
 
+/* Dark tokens follow the OS setting. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121214;
-    --surface: #1b1b1f;
-    --text: #ececf0;
-    --muted: #a0a0aa;
-    --border: #2c2c33;
-    --link: #9d9dff;
-    --on-link: #121214;
-    --topbar-bg: #000000;
+    color-scheme: dark;
 
-    --gray-bg: #2c2c33;
-    --gray-fg: #cfcfd6;
-    --amber-bg: #3d2f0f;
-    --amber-fg: #ffd27a;
-    --green-bg: #12351f;
-    --green-fg: #84e0a6;
-    --red-bg: #3f1614;
-    --red-fg: #ff9e98;
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --success: oklch(0.723 0.192 149.579);
+    --warning: oklch(0.828 0.189 84.429);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
   }
 }
 
-* {
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  border-color: var(--border);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
   line-height: 1.5;
-}
-
-a {
-  color: var(--link);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1 {
-  font-size: 1.6rem;
   margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 h2 {
-  font-size: 1.1rem;
-  margin: 0 0 12px;
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-select,
-input {
-  font: inherit;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
+a {
+  color: var(--foreground);
+  font-weight: 500;
+  text-underline-offset: 4px;
 }
 
-input[type='checkbox'] {
-  padding: 0;
-  width: 16px;
-  height: 16px;
+a:hover {
+  text-decoration: underline;
 }
 
-input.ng-touched.ng-invalid,
-select.ng-touched.ng-invalid {
-  border-color: var(--red-fg);
-}
-
-code {
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.9em;
-}
-
+code,
 .mono {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+:focus-visible {
+  outline: none;
 }
 
 .muted {
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 
-.error,
-.success {
-  padding: 10px 14px;
-  border-radius: 8px;
-}
+/* ---------- Layout ---------- */
 
-.error {
-  background: var(--red-bg);
-  color: var(--red-fg);
-}
-
-.success {
-  background: var(--green-bg);
-  color: var(--green-fg);
-}
-
-.back {
-  display: inline-block;
-  margin-bottom: 16px;
-}
-
-/* Layout */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+/* Card: rounded-xl border bg-card shadow-sm */
 .card {
   margin-bottom: 24px;
-  padding: 20px;
+  padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+.card > h1,
+.card > h2 {
+  margin-bottom: 4px;
+}
+
+.card > h1 + .muted,
+.card > h2 + .muted {
+  margin-top: 0;
 }
 
 .narrow {
-  max-width: 560px;
+  max-width: 520px;
 }
 
-/* Forms */
+/* ---------- Form controls ---------- */
+
+/* Input: h-9 rounded-md border-input px-3 shadow-xs, ring on focus */
+input:not([type='checkbox']),
+select {
+  height: 36px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  box-shadow: var(--shadow-xs);
+  transition:
+    color 150ms,
+    box-shadow 150ms,
+    border-color 150ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  input:not([type='checkbox']),
+  select {
+    background: color-mix(in oklch, var(--input) 30%, transparent);
+  }
+}
+
+select option {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+input::placeholder {
+  color: var(--muted-foreground);
+}
+
+input:not([type='checkbox']):focus-visible,
+select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+input.ng-touched.ng-invalid,
+select.ng-touched.ng-invalid {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
+}
+
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+input[type='checkbox']:focus-visible {
+  outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
+  outline-offset: 1px;
+}
+
+/* Label above control, error below */
 .field {
   display: flex;
   flex: 1 1 200px;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .field > span {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
 }
 
 .field-sm {
@@ -165,7 +255,8 @@ code {
 }
 
 .field-error {
-  color: var(--red-fg);
+  color: var(--destructive);
+  font-size: 0.8125rem;
 }
 
 .form-row {
@@ -174,88 +265,546 @@ code {
   gap: 0 16px;
 }
 
-/* Buttons */
+/* ---------- Buttons ---------- */
+
+/* Button (default size): h-9 px-4 rounded-md text-sm font-medium */
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
   padding: 8px 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--foreground);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn {
+    border-color: var(--input);
+    background: color-mix(in oklch, var(--input) 30%, transparent);
+  }
 }
 
 .btn:hover:not(:disabled) {
-  border-color: var(--link);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  text-decoration: none;
+}
+
+.btn:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
 .btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .btn-primary {
-  border-color: var(--link);
-  background: var(--link);
-  color: var(--on-link);
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-primary {
+    border-color: transparent;
+    background: var(--primary);
+  }
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 90%, transparent);
+  color: var(--primary-foreground);
 }
 
 .btn-ghost {
-  padding: 5px 12px;
-  border-color: rgb(255 255 255 / 30%);
+  height: 32px;
+  padding: 6px 12px;
+  border-color: transparent;
   background: transparent;
-  color: inherit;
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
 }
 
 .link-btn {
-  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
   border: none;
+  border-radius: var(--radius-sm);
   background: none;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font: inherit;
   cursor: pointer;
 }
 
-.actions-cell {
-  display: flex;
-  gap: 14px;
+.link-btn:hover {
+  background: var(--accent);
+  color: var(--foreground);
 }
 
-/* Tables scroll horizontally on narrow screens instead of breaking the page. */
+/* ---------- Alerts ---------- */
+
+/* Alert: rounded-lg border px-4 py-3 text-sm */
+.error,
+.success {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  font-size: 0.875rem;
+}
+
+.error {
+  border-color: color-mix(in oklch, var(--destructive) 35%, transparent);
+  color: var(--destructive);
+}
+
+.success {
+  border-color: color-mix(in oklch, var(--success) 35%, transparent);
+  color: var(--success);
+}
+
+/* ---------- Table ---------- */
+
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  border-radius: var(--radius-lg);
+  background: var(--card);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 0.875rem;
 }
 
 th,
 td {
-  padding: 10px 14px;
-  text-align: left;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
   white-space: nowrap;
 }
 
 th {
-  font-size: 0.8rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  height: 40px;
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+tbody tr {
+  transition: background-color 150ms;
+}
+
+tbody tr:hover {
+  background: color-mix(in oklch, var(--muted) 50%, transparent);
 }
 
 tbody tr:last-child td {
   border-bottom: none;
 }
 
-tbody tr:hover {
-  background: color-mix(in srgb, var(--link) 5%, transparent);
+.actions-cell {
+  display: flex;
+  gap: 16px;
+}
+
+/* ---------- Page structure ---------- */
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--muted-foreground);
+}
+
+.breadcrumb a {
+  color: var(--muted-foreground);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--foreground);
+}
+
+.breadcrumb [aria-current] {
+  color: var(--foreground);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.stack > .card {
+  margin-bottom: 0;
+}
+
+/* Main content + side panel on wide screens */
+.layout-2col {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .layout-2col {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+
+  .layout-2col > aside {
+    position: sticky;
+    top: 80px;
+  }
+}
+
+/* ---------- Card sections (CardHeader / CardContent / CardFooter) ---------- */
+
+.card-header {
+  margin-bottom: 20px;
+}
+
+.card-header h2 {
+  margin: 0;
+}
+
+.card-header p {
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+}
+
+.card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 24px -24px -24px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: color-mix(in oklch, var(--muted) 40%, transparent);
+}
+
+/* ---------- Form extras ---------- */
+
+.field-hint {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+input.is-invalid,
+select.is-invalid {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.uppercase::placeholder {
+  text-transform: none;
+}
+
+/* Input with a button inside on the right (e.g. show password) */
+.input-group {
+  position: relative;
+}
+
+.input-group input {
+  padding-right: 72px;
+}
+
+.input-group .input-action {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+}
+
+/* ---------- Button sizes ---------- */
+
+.btn-sm {
+  height: 32px;
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- Spinner & skeleton ---------- */
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.skeleton {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .skeleton {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ---------- Segmented control (shadcn Tabs list) ---------- */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+.segment {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+
+.segment:hover {
+  color: var(--foreground);
+}
+
+.segment:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+.segment[aria-pressed='true'] {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  padding: 48px 24px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.empty p {
+  margin: 6px 0 16px;
+  color: var(--muted-foreground);
+}
+
+.empty p:last-child {
+  margin-bottom: 0;
+}
+
+/* Alert with an action button on the right */
+.alert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- Table extras ---------- */
+
+th {
+  color: var(--muted-foreground);
+}
+
+.rows-clickable tbody tr {
+  cursor: pointer;
+}
+
+.cell-title {
+  font-weight: 500;
+}
+
+.cell-title a {
+  text-decoration: none;
+}
+
+.cell-title a:hover {
+  text-decoration: underline;
+}
+
+.cell-sub {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.cell-actions {
+  text-align: right;
+}
+
+.cell-actions .btn + .btn {
+  margin-left: 4px;
+}
+
+tbody tr.row-new {
+  animation: highlight 2.5s ease-out;
+}
+
+@keyframes highlight {
+  from {
+    background: color-mix(in oklch, var(--success) 15%, transparent);
+  }
+}
+
+/* Small screens: hide secondary columns, show their data under the title instead. */
+.show-sm {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .hide-sm {
+    display: none;
+  }
+
+  .show-sm {
+    display: block;
+  }
+
+  th,
+  td {
+    white-space: normal;
+  }
+}
+
+/* Circle with initials */
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.with-avatar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Outline badge (e.g. country code) */
+.tag {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

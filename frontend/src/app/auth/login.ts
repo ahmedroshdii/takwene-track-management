@@ -8,6 +8,24 @@ import { errorMessage } from '../core/load-state';
   selector: 'app-login',
   imports: [ReactiveFormsModule],
   templateUrl: './login.html',
+  styles: `
+    .login-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .demo {
+      margin: 16px 0 0;
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+  `,
 })
 export class Login {
   private readonly auth = inject(AuthService);
@@ -20,6 +38,7 @@ export class Login {
   });
 
   protected readonly isDevMode = isDevMode();
+  protected readonly showPassword = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
 

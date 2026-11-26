@@ -1,94 +1,161 @@
-<section>
-  <div class="toolbar">
+<header class="page-header">
+  <div>
     <h1>Artists</h1>
+    <p>The creators whose tracks you distribute.</p>
   </div>
+  <div class="page-actions">
+    @if (!auth.isLoggedIn()) {
+      <a class="btn" routerLink="/login" [queryParams]="{ returnUrl: '/artists' }">Log in to add artists</a>
+    } @else if (!formOpen()) {
+      <button type="button" class="btn btn-primary" (click)="openForm()">+ New artist</button>
+    }
+  </div>
+</header>
 
-  @if (auth.isLoggedIn()) {
-    <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <h2>Create an artist</h2>
+@if (created(); as artist) {
+  <div class="success alert-row" role="status">
+    <span><strong>{{ artist.name }}</strong> was added.</span>
+    <a class="btn btn-sm" [routerLink]="['/tracks/new']" [queryParams]="{ artistId: artist.id }">
+      + Add a track for {{ artist.name }}
+    </a>
+  </div>
+}
 
-      <div class="form-row">
-        <label class="field">
-          <span>Name</span>
-          <input formControlName="name" />
-          @if (showError('name')) {
-            <small class="field-error">Name is required (max 200 characters).</small>
-          } @else if (error()?.fields?.['name']; as msg) {
-            <small class="field-error">{{ msg }}</small>
-          }
-        </label>
+@if (formOpen()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="card-header">
+      <h2>New artist</h2>
+      <p>Add a creator so you can start registering their tracks.</p>
+    </div>
 
-        <label class="field">
-          <span>Email</span>
-          <input type="email" formControlName="email" />
-          @if (showError('email')) {
-            <small class="field-error">Enter a valid email address.</small>
-          } @else if (error()?.fields?.['email']; as msg) {
-            <small class="field-error">{{ msg }}</small>
-          }
-        </label>
+    <div class="form-row">
+      <label class="field">
+        <span>Name</span>
+        <input
+          #nameInput
+          formControlName="name"
+          placeholder="Layla Haddad"
+          autocomplete="off"
+          [class.is-invalid]="fieldError('name')"
+        />
+        @if (fieldError('name'); as msg) {
+          <small class="field-error">{{ msg }}</small>
+        }
+      </label>
 
-        <label class="field field-sm">
-          <span>Country</span>
-          <input formControlName="country" placeholder="EG" maxlength="2" />
-          @if (showError('country')) {
-            <small class="field-error">2-letter code, e.g. EG, SA, AE.</small>
-          } @else if (error()?.fields?.['country']; as msg) {
-            <small class="field-error">{{ msg }}</small>
-          }
-        </label>
-      </div>
+      <label class="field">
+        <span>Email</span>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="layla@example.com"
+          autocomplete="off"
+          [class.is-invalid]="fieldError('email')"
+        />
+        @if (fieldError('email'); as msg) {
+          <small class="field-error">{{ msg }}</small>
+        } @else {
+          <small class="field-hint">Must be unique.</small>
+        }
+      </label>
 
-      @if (error(); as e) {
-        <p class="error" role="alert">{{ e.message }}</p>
-      }
-      @if (created(); as name) {
-        <p class="success" role="status">Artist "{{ name }}" created.</p>
-      }
+      <label class="field field-sm">
+        <span>Country</span>
+        <input
+          formControlName="country"
+          class="uppercase"
+          placeholder="EG"
+          maxlength="2"
+          autocomplete="off"
+          [class.is-invalid]="fieldError('country')"
+        />
+        @if (fieldError('country'); as msg) {
+          <small class="field-error">{{ msg }}</small>
+        } @else {
+          <small class="field-hint">ISO code</small>
+        }
+      </label>
+    </div>
 
+    @if (error(); as e) {
+      <p class="error" role="alert">{{ e.message }}</p>
+    }
+
+    <div class="card-footer">
+      <button type="button" class="btn" (click)="closeForm()" [disabled]="submitting()">Cancel</button>
       <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-        {{ submitting() ? 'Creating…' : 'Create artist' }}
+        @if (submitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Creating…
+        } @else {
+          Create artist
+        }
       </button>
-    </form>
-  } @else {
-    <p class="muted">
-      <a routerLink="/login" [queryParams]="{ returnUrl: '/artists' }">Log in</a> to create an artist.
-    </p>
-  }
+    </div>
+  </form>
+}
 
-  @let s = state();
+@let s = state();
 
-  @if (s.status === 'loading') {
-    <p class="muted">Loading artists…</p>
-  } @else if (s.status === 'error') {
-    <p class="error" role="alert">{{ s.message }}</p>
-  } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Country</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+@if (s.status === 'error') {
+  <div class="error alert-row" role="alert">
+    <span>{{ s.message }}</span>
+    <button type="button" class="btn btn-sm" (click)="retry()">Try again</button>
+  </div>
+} @else if (s.status === 'loaded' && s.data.length === 0) {
+  <div class="empty">
+    <p class="empty-title">No artists yet</p>
+    <p>Add your first artist to start registering tracks.</p>
+  </div>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Artist</th>
+          <th class="hide-sm">Email</th>
+          <th>Country</th>
+          <th class="cell-actions"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (s.status === 'loading') {
+          @for (row of skeletonRows; track row) {
+            <tr aria-hidden="true">
+              <td><span class="skeleton" style="width: 60%"></span></td>
+              <td class="hide-sm"><span class="skeleton" style="width: 70%"></span></td>
+              <td><span class="skeleton" style="width: 32px"></span></td>
+              <td></td>
+            </tr>
+          }
+        } @else {
           @for (artist of s.data; track artist.id) {
-            <tr>
-              <td>{{ artist.name }}</td>
-              <td>{{ artist.email }}</td>
-              <td>{{ artist.country }}</td>
-              <td class="actions-cell">
-                <a [routerLink]="['/tracks']" [queryParams]="{ artistId: artist.id }">Tracks</a>
+            <tr [class.row-new]="created()?.id === artist.id">
+              <td>
+                <div class="with-avatar">
+                  <span class="avatar" aria-hidden="true">{{ initials(artist.name) }}</span>
+                  <div>
+                    <div class="cell-title">{{ artist.name }}</div>
+                    <div class="cell-sub show-sm">{{ artist.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="hide-sm muted">{{ artist.email }}</td>
+              <td><span class="tag">{{ artist.country }}</span></td>
+              <td class="cell-actions">
+                <a class="btn btn-ghost btn-sm" [routerLink]="['/tracks']" [queryParams]="{ artistId: artist.id }">
+                  Tracks
+                </a>
                 @if (auth.isLoggedIn()) {
-                  <a [routerLink]="['/tracks/new']" [queryParams]="{ artistId: artist.id }">+ Add track</a>
+                  <a class="btn btn-sm" [routerLink]="['/tracks/new']" [queryParams]="{ artistId: artist.id }">
+                    + Track
+                  </a>
                 }
               </td>
             </tr>
           }
-        </tbody>
-      </table>
-    </div>
-  }
-</section>
+        }
+      </tbody>
+    </table>
+  </div>
+}

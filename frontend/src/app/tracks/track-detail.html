@@ -1,75 +1,141 @@
-<a routerLink="/tracks" class="back">← Back to tracks</a>
-
 @let s = state();
 
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a routerLink="/tracks">Tracks</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ s.status === 'loaded' ? s.data.title : 'Track' }}</span>
+</nav>
+
 @if (s.status === 'loading') {
-  <p class="muted">Loading track…</p>
+  <div aria-busy="true" aria-label="Loading track">
+    <span class="skeleton" style="width: 40%; height: 28px; margin-bottom: 12px"></span>
+    <span class="skeleton" style="width: 25%; margin-bottom: 32px"></span>
+    <div class="layout-2col">
+      <div class="stack">
+        <div class="card"><span class="skeleton" style="height: 72px"></span></div>
+        <div class="card"><span class="skeleton" style="height: 120px"></span></div>
+      </div>
+      <div class="card"><span class="skeleton" style="height: 200px"></span></div>
+    </div>
+  </div>
 } @else if (s.status === 'error') {
-  <p class="error" role="alert">
-    {{ s.httpStatus === 404 ? 'This track does not exist.' : s.message }}
-  </p>
+  <div class="empty">
+    <p class="empty-title">{{ s.httpStatus === 404 ? 'Track not found' : 'Could not load this track' }}</p>
+    <p>{{ s.httpStatus === 404 ? 'It may have been removed, or the link is wrong.' : s.message }}</p>
+    <a class="btn" routerLink="/tracks">Back to tracks</a>
+  </div>
 } @else {
   @let track = s.data;
 
-  <article>
-    <header class="title-row">
-      <h1>{{ track.title }}</h1>
-      <app-status-badge [status]="track.status" />
-    </header>
-
-    <dl class="info">
-      <div>
-        <dt>Artist</dt>
-        <dd>{{ track.artistName }}</dd>
+  <header class="page-header">
+    <div>
+      <div class="title-row">
+        <h1>{{ track.title }}</h1>
+        <app-status-badge [status]="track.status" />
       </div>
-      <div>
-        <dt>Genre</dt>
-        <dd>{{ track.genre }}</dd>
-      </div>
-      <div>
-        <dt>ISRC</dt>
-        <dd class="mono">{{ track.isrc }}</dd>
-      </div>
-      <div>
-        <dt>Release date</dt>
-        <dd>{{ track.releaseDate | date: 'longDate' }}</dd>
-      </div>
-    </dl>
-
-    <h2>DSP distribution</h2>
-
-    @if (track.distributions.length === 0) {
-      <p class="muted">This track has not been submitted to any DSP yet.</p>
-    } @else {
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>DSP</th>
-              <th>Submitted</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (d of track.distributions; track d.id) {
-              <tr>
-                <td>{{ d.dspName }}</td>
-                <td>{{ d.submittedAt | date: 'medium' }}</td>
-                <td><app-status-badge [status]="d.status" /></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-
-    @if (auth.isLoggedIn()) {
-      <app-track-actions [track]="track" (updated)="onUpdated($event)" />
-    } @else {
-      <p class="muted login-hint">
-        <a routerLink="/login" [queryParams]="{ returnUrl: '/tracks/' + track.id }">Log in</a>
-        to submit this track to DSPs or change its status.
+      <p>
+        by
+        <a [routerLink]="['/tracks']" [queryParams]="{ artistId: track.artistId }">{{ track.artistName }}</a>
+        · {{ track.genre }}
       </p>
-    }
-  </article>
+    </div>
+  </header>
+
+  <div class="layout-2col">
+    <div class="stack">
+      <section class="card">
+        <div class="card-header">
+          <h2>Track details</h2>
+        </div>
+        <dl class="meta">
+          <div>
+            <dt>ISRC</dt>
+            <dd class="isrc">
+              <span class="mono">{{ track.isrc }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                (click)="copyIsrc(track.isrc)"
+                [attr.aria-label]="'Copy ISRC ' + track.isrc"
+              >
+                {{ copied() ? 'Copied' : 'Copy' }}
+              </button>
+            </dd>
+          </div>
+          <div>
+            <dt>Release date</dt>
+            <dd>{{ track.releaseDate | date: 'longDate' }}</dd>
+          </div>
+          <div>
+            <dt>Genre</dt>
+            <dd>{{ track.genre }}</dd>
+          </div>
+          <div>
+            <dt>Artist</dt>
+            <dd>{{ track.artistName }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>DSP distribution</h2>
+          <p>
+            @if (track.distributions.length === 0) {
+              Not submitted to any DSP yet.
+            } @else {
+              {{ summarize(track.distributions) }}
+            }
+          </p>
+        </div>
+
+        @if (track.distributions.length === 0) {
+          <div class="empty compact">
+            <p class="empty-title">Nothing distributed yet</p>
+            <p>
+              @if (auth.isLoggedIn()) {
+                Use <strong>Submit to DSPs</strong> to send this track to Spotify, Apple Music or YouTube.
+              } @else {
+                Log in to submit this track to Spotify, Apple Music or YouTube.
+              }
+            </p>
+          </div>
+        } @else {
+          <ul class="dist-list">
+            @for (d of track.distributions; track d.id) {
+              <li>
+                <div>
+                  <div class="dist-name">{{ d.dspName }}</div>
+                  <div class="muted dist-date" [title]="d.submittedAt | date: 'medium'">
+                    Submitted {{ d.submittedAt | date: 'mediumDate' }}
+                  </div>
+                </div>
+                <app-status-badge [status]="d.status" />
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <aside>
+      @if (auth.isLoggedIn()) {
+        <app-track-actions [track]="track" (updated)="onUpdated($event)" />
+      } @else {
+        <section class="card">
+          <div class="card-header">
+            <h2>Manage this track</h2>
+            <p>Log in to submit it to DSPs or change its status.</p>
+          </div>
+          <a
+            class="btn btn-primary btn-block"
+            routerLink="/login"
+            [queryParams]="{ returnUrl: '/tracks/' + track.id }"
+          >
+            Log in
+          </a>
+        </section>
+      }
+    </aside>
+  </div>
 }

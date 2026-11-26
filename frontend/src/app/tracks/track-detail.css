@@ -5,33 +5,69 @@
   gap: 12px;
 }
 
-.title-row h1 {
+/* Label above value, two columns on wide cards */
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px 24px;
   margin: 0;
 }
 
-.info {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin: 20px 0 28px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+.meta dt {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
 }
 
-.info dt {
-  font-size: 0.8rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.info dd {
+.meta dd {
   margin: 4px 0 0;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.login-hint {
-  margin-top: 24px;
+.isrc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.isrc .btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+}
+
+/* One row per DSP: name + date on the left, status on the right */
+.dist-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dist-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dist-list li:first-child {
+  padding-top: 0;
+}
+
+.dist-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.dist-name {
+  font-weight: 500;
+}
+
+.dist-date {
+  font-size: 0.8125rem;
+}
+
+.empty.compact {
+  padding: 24px 16px;
 }

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { map, switchMap } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, switchMap } from 'rxjs';
 import { AuthService } from '../core/auth';
 import { toLoadState } from '../core/load-state';
 import { TRACK_STATUSES, TrackStatus } from '../core/models';
@@ -27,6 +27,7 @@ export class TrackList {
   protected readonly auth = inject(AuthService);
 
   protected readonly statuses = TRACK_STATUSES;
+  protected readonly skeletonRows = [1, 2, 3, 4, 5];
 
   /** Filters live in the URL (?status=draft&artistId=2) so they survive refresh and back/forward. */
   private readonly filter$ = this.route.queryParamMap.pipe(
@@ -38,29 +39,45 @@ export class TrackList {
     ),
   );
 
+  private readonly reload$ = new BehaviorSubject<void>(undefined);
+
   protected readonly filter = toSignal(this.filter$, {
     initialValue: { status: null, artistId: null } as ListFilter,
   });
 
   protected readonly state = toSignal(
-    this.filter$.pipe(switchMap((filter) => this.api.getTracks(filter).pipe(toLoadState()))),
+    combineLatest([this.filter$, this.reload$]).pipe(
+      switchMap(([filter]) => this.api.getTracks(filter).pipe(toLoadState())),
+    ),
     { initialValue: { status: 'loading' } as const },
   );
 
-  protected onStatusChange(value: string): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { status: parseStatus(value) },
-      queryParamsHandling: 'merge',
-    });
+  protected setStatus(status: TrackStatus | null): void {
+    this.updateQuery({ status });
   }
 
   protected clearArtist(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { artistId: null },
-      queryParamsHandling: 'merge',
-    });
+    this.updateQuery({ artistId: null });
+  }
+
+  protected clearFilters(): void {
+    this.updateQuery({ status: null, artistId: null });
+  }
+
+  protected retry(): void {
+    this.reload$.next();
+  }
+
+  /** Whole row opens the track; clicks on links/buttons inside the row keep their own behaviour. */
+  protected openRow(id: number, event: MouseEvent): void {
+    if ((event.target as HTMLElement).closest('a, button')) {
+      return;
+    }
+    this.router.navigate(['/tracks', id]);
+  }
+
+  private updateQuery(queryParams: Partial<Record<keyof ListFilter, unknown>>): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge' });
   }
 }
 

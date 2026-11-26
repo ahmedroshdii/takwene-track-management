@@ -1,6 +1,11 @@
+/* Sticky header: border-b bg-background/95 with backdrop blur, as in shadcn's site header. */
 .topbar {
-  background: var(--topbar-bg);
-  color: var(--topbar-fg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklch, var(--background) 95%, transparent);
+  backdrop-filter: blur(8px);
 }
 
 .topbar-inner {
@@ -8,57 +13,59 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 24px;
-  max-width: 1000px;
+  max-width: 1024px;
+  min-height: 56px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 8px 16px;
 }
 
 .brand {
-  color: inherit;
-  font-weight: 800;
-  font-size: 1.1rem;
+  color: var(--foreground);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand:hover {
   text-decoration: none;
 }
 
 .brand span {
-  font-weight: 400;
-  opacity: 0.75;
   margin-left: 6px;
+  color: var(--muted-foreground);
+  font-weight: 400;
 }
 
 nav {
   display: flex;
-  gap: 16px;
+  gap: 20px;
 }
 
 nav a {
-  color: inherit;
-  opacity: 0.75;
+  color: var(--muted-foreground);
+  font-weight: 500;
   text-decoration: none;
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
+  transition: color 150ms;
 }
 
 nav a:hover,
 nav a.active {
-  opacity: 1;
-  border-bottom-color: currentColor;
+  color: var(--foreground);
+  text-decoration: none;
 }
 
 .session {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
 }
 
 .user {
-  opacity: 0.75;
-  font-size: 0.9rem;
+  color: var(--muted-foreground);
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1024px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 32px 16px 64px;
 }
